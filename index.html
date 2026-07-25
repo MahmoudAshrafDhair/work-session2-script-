@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سكربت المدرّب — اللقاء الثاني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#1B4332;--green-d:#122A20;--green2:#2D6A4F;--gold:#C79A2E;--gold2:#D4AF37;--gold-l:#E9D8A6;--ink:#20302A;--grey:#5B6B64;--bg:#F7F5EF;--card:#fff;--line:#E4E0D4;--say-bg:#F0F6F2;--do-bg:#FBF6E4}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--ink);line-height:1.9;font-size:15px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 24px}
+  .hero{background:linear-gradient(160deg,var(--green) 0%,var(--green-d) 100%);color:#fff;padding:56px 0 46px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 100% -10%, rgba(199,154,46,.14), transparent 55%)}
+  .hero .wrap{position:relative;z-index:1}
+  .hero .eyebrow{color:var(--gold2);font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:10px}
+  .hero h1{font-family:'Cairo';font-weight:900;font-size:clamp(28px,4.5vw,42px);margin-bottom:8px}
+  .hero .sub{color:#CDEAD9;font-size:17px}
+  .hero .rule{width:100px;height:3px;background:var(--gold);margin:18px 0;border-radius:3px}
+  .hero .meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .hero .chip{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.35);padding:7px 16px;border-radius:30px;font-size:13.5px}
+  .hero .chip b{color:var(--gold2)}
+  .howto{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:14px;padding:20px 24px;margin:28px 0}
+  .howto h3{font-family:'Cairo';color:var(--green);font-size:17px;margin-bottom:10px}
+  .howto .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+  .lg{display:flex;align-items:center;gap:8px;font-size:14px}
+  .lg .dot{width:16px;height:16px;border-radius:5px}
+  .lg .say{background:var(--say-bg);border:1px solid #BEDCC9}
+  .lg .do{background:var(--do-bg);border:1px solid var(--gold-l)}
+  .sec-h{font-family:'Cairo';font-weight:800;color:#fff;background:linear-gradient(120deg,var(--green),var(--green2));border-radius:14px;padding:16px 24px;margin:34px 0 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .sec-h .t{font-size:20px}
+  .sec-h .dur{font-size:13px;background:rgba(212,175,55,.2);color:var(--gold-l);padding:5px 14px;border-radius:20px;font-weight:700}
+  .sb{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow:hidden;box-shadow:0 2px 12px rgba(27,67,50,.04)}
+  .sb-head{display:flex;align-items:center;gap:14px;padding:14px 20px;background:#FAF8F2;border-bottom:1px solid var(--line)}
+  .sb-num{flex:none;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--green2));color:var(--gold2);display:flex;align-items:center;justify-content:center;font-family:'Cairo';font-weight:800;font-size:16px}
+  .sb-title{font-family:'Cairo';font-weight:700;color:var(--green);font-size:17px;flex:1}
+  .sb-tag{font-size:12px;color:var(--grey);background:#EDEAE0;padding:3px 10px;border-radius:14px;white-space:nowrap}
+  .sb-body{padding:18px 22px}
+  .say,.do,.ask,.note{border-radius:10px;padding:13px 16px;margin-bottom:12px;font-size:14.5px}
+  .say{background:var(--say-bg);border-inline-start:3px solid var(--green2)}
+  .say::before{content:"🗣️ قل:";font-family:'Cairo';font-weight:700;color:var(--green2);display:block;margin-bottom:5px;font-size:13px}
+  .say .q{color:var(--ink);line-height:1.75}
+  .do{background:var(--do-bg);border-inline-start:3px solid var(--gold)}
+  .do::before{content:"⚡ افعل:";font-family:'Cairo';font-weight:700;color:var(--gold);display:block;margin-bottom:5px;font-size:13px}
+  .ask{background:#F2EFF8;border-inline-start:3px solid #7B6BA8}
+  .ask::before{content:"❓ اسأل المتدربين:";font-family:'Cairo';font-weight:700;color:#6B5B98;display:block;margin-bottom:5px;font-size:13px}
+  .note{background:#FDF6EC;border-inline-start:3px solid #C79A2E;font-size:13.5px;color:var(--grey)}
+  .note::before{content:"💡 ملاحظة للمدرّب:";font-family:'Cairo';font-weight:700;color:var(--gold);display:block;margin-bottom:4px;font-size:12.5px}
+  .say:last-child,.do:last-child,.ask:last-child,.note:last-child{margin-bottom:0}
+  .say .q b,.do b{color:var(--green);font-weight:700}
+  .tips{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin:20px 0}
+  .tips h3{font-family:'Cairo';color:var(--green);font-size:19px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--bg)}
+  .tips ul{list-style:none}
+  .tips li{position:relative;padding-inline-start:26px;margin-bottom:11px;font-size:14.5px}
+  .tips li::before{content:"◆";position:absolute;inset-inline-start:0;top:2px;color:var(--gold);font-size:12px}
+  .tips li b{color:var(--green2)}
+  footer{text-align:center;padding:30px 0;color:var(--grey);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+  footer b{color:var(--green2)}
+  @media print{body{background:#fff}.sb,.tips,.howto{break-inside:avoid;box-shadow:none}.hero,.sec-h{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">دليل المدرّب · سكربت تفصيلي</div>
+    <h1>اللقاء الثاني: إعداد التقارير والأبحاث</h1>
+    <div class="sub">مرجع يمشي معك شريحة بشريحة — ماذا تقول، وماذا تفعل، ومتى</div>
+    <div class="rule"></div>
+    <div class="meta">
+      <div class="chip"><b>المدة:</b> 4 ساعات</div>
+      <div class="chip"><b>الشرائح:</b> 38</div>
+      <div class="chip"><b>المحاور:</b> 7</div>
+      <div class="chip"><b>الأنشطة:</b> 8</div>
+      <div class="chip"><b>المدرّب:</b> محمود أشرف ضهير</div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+
+  <div class="howto">
+    <h3>كيف تستخدم هذا السكربت؟</h3>
+    <p>كل شريحة لها بطاقة برقمها وعنوانها، وداخلها إرشادات ملوّنة:</p>
+    <div class="legend">
+      <div class="lg"><span class="dot say"></span> <b>قل</b> — النص الذي تقوله تقريباً</div>
+      <div class="lg"><span class="dot do"></span> <b>افعل</b> — إجراء عملي</div>
+      <div class="lg"><span class="dot" style="background:#F2EFF8;border:1px solid #C9BEE0"></span> <b>اسأل</b> — سؤال للتفاعل</div>
+    </div>
+    <p style="margin-top:12px;font-size:13.5px;color:var(--grey)">هذا لقاء تطبيقي بامتياز — الأصل أن يطبّق المتدربون كل أمر على أجهزتهم مباشرةً. النصوص إرشادية، استخدم أسلوبك.</p>
+  </div>
+
+  <!-- ===== الافتتاح ===== -->
+  <div class="sec-h"><span class="t">الافتتاح والأجندة</span><span class="dur">الشرائح 1–2 · 10 دقائق</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">1</div><div class="sb-title">شريحة العنوان</div><div class="sb-tag">افتتاح</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">أهلاً بكم في اللقاء الثاني — وهو <b>قلب الدورة</b>. اليوم ننتقل من الأساس إلى التطبيق الحقيقي في أهم مهامكم: التقارير، الأبحاث، المراسلات، والبيانات. كل ما تعلّمناه عن هندسة الأوامر سنوظّفه اليوم عملياً.</div></div>
+      <div class="ask">قبل أن نبدأ: من طبّق شيئاً مما تعلّمناه في اللقاء الأول خلال عمله؟</div>
+      <div class="note">ابدأ بمراجعة سريعة تربط اللقاءين. إجابات المتدربين تكشف لك مستوى استيعابهم وتبني الحماس.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">2</div><div class="sb-title">الأجندة — محاور اليوم</div><div class="sb-tag">توجيه</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">لدينا اليوم سبعة محاور: نبدأ بـ <b>التقارير</b> بأنواعها، ثم <b>تحليل المشكلات</b>، فـ <b>الأبحاث والاستبيانات</b>، ثم <b>المراسلات الرسمية</b>، فـ <b>معالجة البيانات والمؤشرات</b>، ثم <b>الأخلاقيات</b>، ونختم بمفاجأة عملية: <b>بناء مساعد ذكي خاص بكم</b>.</div></div>
+      <div class="do">أكّد أن اليوم عملي أكثر من النظري — اطلب منهم فتح حواسيبهم والأداة من الآن.</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 1 ===== -->
+  <div class="sec-h"><span class="t">المحور الأول: إعداد التقارير الإدارية</span><span class="dur">الشرائح 3–8 · 55 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">3</div><div class="sb-title">فاصل: إعداد التقارير</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">نبدأ بأكثر مخرَج تكتبونه في عملكم: التقرير. سنتعلّم كيف نحوّل معلومات خام بسيطة إلى تقرير احترافي منظّم في دقائق.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">4</div><div class="sb-title">أنواع التقارير</div><div class="sb-tag">تصنيف</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">قبل أن نكتب، لا بدّ أن نعرف نوع التقرير المطلوب. عندنا التقرير <b>اليومي/الدوري</b> لرصد سير العمل، و<b>تقرير الإنجاز</b> لتوثيق ما تحقّق، و<b>المتابعة</b> لرصد تقدّم خطة، و<b>التقييم</b> لقياس الأداء، و<b>الفنّي</b> للمسائل التخصّصية، و<b>تقرير الرفع</b> الذي يُرفع للإدارة لاتخاذ قرار.</div></div>
+      <div class="say"><div class="q">لماذا يهمّنا النوع؟ لأنكم حين تخبرون الأداة بالنوع، تضبطون أسلوبها وتركيزها — <b>تقرير التقييم يختلف تماماً عن تقرير الإنجاز</b>.</div></div>
+      <div class="ask">أي نوع من هذه التقارير تكتبونه أكثر في عملكم؟</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">5</div><div class="sb-title">هيكلة التقرير الاحترافي</div><div class="sb-tag">أساس</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">أي تقرير جيّد يتبع هيكلاً: <b>المقدمة</b> توضّح الموضوع والغرض، ثم <b>العرض</b> لسرد الوقائع، ثم <b>التحليل</b> لقراءة المعطيات، ثم <b>النتائج</b> في نقاط، وأخيراً <b>التوصيات</b> العملية. حين نطلب من الأداة تقريراً، نطلب منها أن تتبع هذا الهيكل تحديداً — فنحصل على نتيجة منظّمة لا نص عشوائي.</div></div>
+      <div class="note">اربط هذا بالعناصر الأربعة من اللقاء الأول: الهيكل هو جزء من «الصيغة» التي نحدّدها للأداة.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">6</div><div class="sb-title">توليد تقرير من نقاط خام</div><div class="sb-tag">تطبيق</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">الآن الأمر العملي. انظروا للأمر الجاهز على الشاشة: نحدّد الدور «خبير تقارير»، ونوع التقرير، والموضوع، والجهة، ثم نلصق النقاط الخام، ونطلب الهيكل الخماسي. هذا من أقوى استخداماتكم اليومية.</div></div>
+      <div class="do">جرّب الأمر مباشرةً على شاشتك بنقاط بسيطة مخترعة، ليروا كيف تتحوّل النقاط إلى تقرير كامل أمام أعينهم.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">7</div><div class="sb-title">التلخيص والملخّص التنفيذي</div><div class="sb-tag">مهارتان</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">مهارتان مكمّلتان. <b>التلخيص</b>: تأخذ تقريراً طويلاً وتستخلص جوهره بسرعة. و<b>الملخّص التنفيذي</b>: فقرة قصيرة تتصدّر التقرير، تعطي المسؤول الصورة الكاملة في نصف دقيقة. انظروا للأمر: نحدّد ألا يتجاوز 150 كلمة، ويوضّح المشكلة والنتائج والتوصية.</div></div>
+      <div class="say"><div class="q">الملخّص التنفيذي مهارة ثمينة جداً في العمل الحكومي — المسؤولون مشغولون، ومن يقدّم لهم الخلاصة بوضوح يكسب ثقتهم.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">8</div><div class="sb-title">نشاط تطبيقي (١): اكتب تقريرك</div><div class="sb-tag">نشاط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">دوركم الآن. اختاروا نوع تقرير حقيقي من عملكم، اكتبوا 4–5 نقاط خام عنه، ثم استخدموا الأمر الجاهز لتوليد تقرير كامل. بعدها اطلبوا ملخّصاً تنفيذياً له.</div></div>
+      <div class="do">امنحهم 12–15 دقيقة. تجوّل بينهم وساعد المتعثّرين. شجّع من أنجز على عرض تقريره.</div>
+      <div class="ask">هل التقرير الذي أنتجته الأداة قريب مما كنت ستكتبه يدوياً؟ وكم من الوقت وفّر عليك؟</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 2 ===== -->
+  <div class="sec-h"><span class="t">المحور الثاني: تحليل المشكلات وصياغة الحلول</span><span class="dur">الشرائح 9–11 · 30 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">9</div><div class="sb-title">فاصل: تحليل المشكلات</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">كثير من تقاريركم تعالج مشكلة وتقترح حلولاً. هذا المحور يعلّمكم كيف تستعينون بالأداة في تفكيك المشكلة وتوليد بدائل منظّمة — مهارة إدارية جوهرية.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">10</div><div class="sb-title">تحليل المشكلة وأسبابها</div><div class="sb-tag">تفكيك</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">قبل اقتراح أي حل، نفهم المشكلة بعمق. نستخدم هنا تقنية «التفكير خطوة بخطوة» من اللقاء الأول: نطلب من الأداة أن تحدّد جوهر المشكلة، ثم أسبابها المباشرة والجذرية، ثم آثارها، وأخيراً ترتيب الأسباب حسب الأولوية.</div></div>
+      <div class="do">اعرض الأمر ونفّذه بمشكلة إدارية بسيطة (مثل تأخّر إنجاز المعاملات) ليروا التحليل المنظّم.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">11</div><div class="sb-title">توليد الحلول ومقارنتها</div><div class="sb-tag">بدائل</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">بعد فهم المشكلة، نطلب حلولاً. الأمر الأول يطلب عدّة حلول، ولكل حل مزاياه وعيوبه والموارد اللازمة، ثم توصية بالأنسب. والأمر الثاني يقارن الخيارات في جدول حسب معايير نحدّدها كالتكلفة والوقت والأثر.</div></div>
+      <div class="say"><div class="q">لاحظوا: نتيجة هذا التحليل <b>تدخل مباشرةً في قسم «التحليل والتوصيات»</b> من تقاريركم — فالمحاور مترابطة.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">12</div><div class="sb-title">نشاط تطبيقي (٢): حلّل مشكلة</div><div class="sb-tag">نشاط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">طبّقوا الآن. اختاروا مشكلة حقيقية في عملكم، اطلبوا تحليلها خطوة بخطوة، ثم اطلبوا 3 حلول مع مزايا وعيوب كل حل.</div></div>
+      <div class="do">امنحهم 8–10 دقائق. هذا نشاط أقصر — ركّز على جودة التحليل لا الكمّ.</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 3 ===== -->
+  <div class="sec-h"><span class="t">المحور الثالث: الأبحاث والدراسات والاستبيانات</span><span class="dur">الشرائح 13–18 · 55 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">13</div><div class="sb-title">فاصل: الأبحاث والدراسات</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">ننتقل إلى مستوى أعمق من التقرير: البحث. يتطلّب منهجية وأدوات لجمع البيانات وتحقّقاً دقيقاً من المصادر. سنتعلّم بناء الدراسة، وصياغة الاستبيانات، والأهم: كيف نتحقّق.</div></div>
+      <div class="note">هذا مكان مناسب لاستراحة قصيرة إن لم تكن أخذتها بعد — المحور مكثّف.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">14</div><div class="sb-title">بناء الهيكل البحثي</div><div class="sb-tag">أساس</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">أي دراسة جادّة تبدأ بهيكل: <b>المشكلة</b> (السؤال الذي نعالجه)، <b>الأهداف</b>، <b>المنهجية</b> (كيف نجمع ونحلّل)، ثم <b>المحاور</b> الرئيسية. الأداة تبني لكم هذا الهيكل من الصفر — انظروا للأمر الجاهز.</div></div>
+      <div class="do">نفّذ الأمر بموضوع دراسة بسيط ليروا كيف تقترح الأداة هيكلاً بحثياً متكاملاً.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">15</div><div class="sb-title">صياغة الاستبيانات والمقابلات</div><div class="sb-tag">أدوات</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">للدراسات الميدانية نحتاج أدوات جمع بيانات. الأداة تصيغ لكم <b>أسئلة استبيان</b> واضحة وغير موجِّهة، متنوّعة بين الاختيار المتعدّد ومقياس التقييم. مهم أن نطلب أسئلة «غير موجِّهة» حتى لا تؤثّر على إجابات الناس.</div></div>
+      <div class="note">اشرح بإيجاز معنى «سؤال موجِّه» (يدفع لإجابة معيّنة) مقابل «محايد» — نقطة مهنية مهمة.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">16</div><div class="sb-title">تلخيص المصادر وتحليل البيانات</div><div class="sb-tag">تحليل</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">عند وجود مصادر طويلة، الأداة تختصر عليكم ساعات: تلخّص المصدر وتستخرج ما يتعلّق بموضوعكم فقط. وللبيانات، نستخدم التحليل خطوة بخطوة: الاتجاه العام، ثم الأنماط، ثم التفسيرات، ثم استنتاج وتوصية.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">17</div><div class="sb-title">التحقّق من دقّة المعلومات</div><div class="sb-tag">الأهم</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">هذه أهم نقطة في محور الأبحاث، وربما في اللقاء كله. الذكاء الاصطناعي <b>قد يخترع معلومات أو مصادر غير حقيقية</b> — تُسمّى «الهلوسة». لذلك: لا تثقوا بأي رقم أو مصدر دون تحقّق، استخدموا الأداة للصياغة والتنظيم لا كمصدر حقائق، وراجعوا الإحصاءات مقابل مصادرها الرسمية.</div></div>
+      <div class="say"><div class="q">احفظوا هذه القاعدة الذهبية: <b>الأداة مساعد ممتاز في التنظيم والصياغة، لكنها ليست مرجعاً موثوقاً للحقائق. أنتم الباحثون، وهي الأداة</b>.</div></div>
+      <div class="note">شدّد بجدية. إن أمكن، اعرض مثالاً حياً لهلوسة (اطلب منها مصدراً عن موضوع دقيق ولاحظوا إن اخترعت مرجعاً). هذا الدرس يحميهم مهنياً.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">18</div><div class="sb-title">نشاط تطبيقي (٣): ابنِ دراستك</div><div class="sb-tag">نشاط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">طبّقوا: اطلبوا بناء هيكل بحثي لموضوع يهمّكم، ثم اطلبوا تصميم استبيان قصير عنه. وناقشوا: أي جزء تحتاجون للتحقّق منه بأنفسكم؟</div></div>
+      <div class="do">امنحهم 12 دقيقة. السؤال الأخير مهم — اجعلهم يفكّرون نقدياً في مخرجات الأداة.</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 4 ===== -->
+  <div class="sec-h"><span class="t">المحور الرابع: المخاطبات والمراسلات</span><span class="dur">الشرائح 19–23 · 45 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">19</div><div class="sb-title">فاصل: المخاطبات الرسمية</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">ننتقل للمهام الكتابية الرسمية اليومية: تعاميم، مذكرات، محاضر، وحتى الترجمة الرسمية. الأداة تسرّعها كثيراً مع الحفاظ على الطابع الرسمي.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">20</div><div class="sb-title">أنواع المخاطبات الرسمية</div><div class="sb-tag">تصنيف</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">لنميّز الأنواع: <b>التعميم</b> موجّه لجهة عامة كل الموظفين، <b>المذكرة الداخلية</b> بين الأقسام داخل المؤسسة، <b>الكتاب الرسمي</b> بين مؤسستين، و<b>الرد الرسمي</b> على كتاب وارد. لكل نوع صيغته، والأداة تعرفها إذا حدّدتموها.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">21</div><div class="sb-title">التعاميم والمذكرات والردود</div><div class="sb-tag">تطبيق</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">انظروا للأوامر الجاهزة: أمر للتعميم يحدّد الجهة والموضوع والمضمون بصيغة حكومية، وأمر للرد الرسمي يحدّد طبيعة الرد بالموافقة أو الاعتذار. كلها بلغة مهذّبة مختصرة.</div></div>
+      <div class="do">جرّب أمر التعميم مباشرةً بموضوع بسيط ليروا الصيغة الرسمية الناتجة.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">22</div><div class="sb-title">المحاضر والترجمة الرسمية</div><div class="sb-tag">تطبيق</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">الأداة تساعد في <b>كتابة المحضر من الصفر</b>: تحوّل نقاط الاجتماع إلى محضر منظّم بالحضور وجدول الأعمال والقرارات والمهام. وفي <b>الترجمة الرسمية</b>: تترجم نصوصكم إلى الإنجليزية ترجمة دقيقة تحافظ على الطابع الرسمي — مفيد جداً في التعامل مع المنظمات الدولية والمانحين.</div></div>
+      <div class="note">الترجمة الرسمية نقطة قوة خاصة بسياقكم — أبرزها، فكثير من الجهات تتعامل مع منظمات دولية.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">23</div><div class="sb-title">نشاط تطبيقي (٤): مراسلاتك</div><div class="sb-tag">نشاط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">طبّقوا: اكتبوا تعميماً ومذكرة داخلية عن موضوع بسيط، حوّلوا نقاط اجتماع إلى محضر رسمي، وترجموا فقرة رسمية إلى الإنجليزية ودقّقوها.</div></div>
+      <div class="do">امنحهم 12 دقيقة. دعهم يختارون المهمة الأقرب لعملهم إن ضاق الوقت.</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 5 ===== -->
+  <div class="sec-h"><span class="t">المحور الخامس: البيانات ومؤشرات الأداء</span><span class="dur">الشرائح 24–27 · 35 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">24</div><div class="sb-title">فاصل: معالجة البيانات</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">تقاريركم غالباً تحتوي جداول وأرقاماً ومؤشرات. سنتعلّم ترتيب البيانات، وتوليد صيغ Excel بالكلمات، وصياغة مؤشرات الأداء — كله داخل الشات دون برامج معقّدة.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">25</div><div class="sb-title">من بيانات فوضوية إلى جدول</div><div class="sb-tag">تنظيم</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">تأخذون بيانات مبعثرة من إيميل أو نص، والأداة ترتّبها في جدول جاهز للنسخ في Excel. والأروع: <b>تصفون صيغة Excel بالكلمات فتعطيكم الصيغة جاهزة</b> — بدل حفظ الصيغ المعقّدة.</div></div>
+      <div class="do">هذه الشريحة تبهر المبتدئين — جرّب توليد صيغة Excel بسيطة بالكلمات (مثل جمع عمود) ليروا النتيجة.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">26</div><div class="sb-title">صياغة مؤشرات الأداء (KPIs)</div><div class="sb-tag">قياس</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">مؤشرات الأداء تقيس نجاح العمل بالأرقام. الأداة تصيغها بشكل قابل للقياس: لكل مؤشر اسمه، وكيفية قياسه، والهدف المنشود. هذه المؤشرات <b>تدخل في تقارير المتابعة والتقييم</b> لإظهار الإنجاز بالأرقام لا بالكلام فقط.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">27</div><div class="sb-title">ورشة ختامية: من البيانات إلى المؤشرات</div><div class="sb-tag">نشاط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">ورشة تجمع المحور: رتّبوا قائمة بيانات فوضوية في جدول، اطلبوا صيغة Excel لحساب عدد أو إجمالي، ثم اقترحوا مؤشرين لقياس أداء نشاط في عملكم.</div></div>
+      <div class="do">وزّع قائمة بيانات فوضوية جاهزة (ملف مرفق) ليطبّقوا عليها جميعاً. امنحهم 12 دقيقة.</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 6 ===== -->
+  <div class="sec-h"><span class="t">المحور السادس: أخلاقيات الاستخدام الحكومي</span><span class="dur">الشرائح 28–30 · 20 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">28</div><div class="sb-title">فاصل: الأخلاقيات والحدود</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">قبل أن نبني مساعدنا الذكي، وقفة مهمة جداً. استخدام هذه الأدوات في القطاع الحكومي يحمل مسؤولية خاصة — هذا المحور يضع الضوابط التي تحميكم وتحمي المؤسسة.</div></div>
+      <div class="note">أعطِ هذا المحور جدّية — ليس حشواً، بل حماية قانونية ومهنية للموظف.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">29</div><div class="sb-title">السرّية والمسؤولية والشفافية</div><div class="sb-tag">ضوابط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">ثلاثة ضوابط. <b>السرّية</b>: لا تُدخلوا بيانات المواطنين الحسّاسة أو الوثائق المحمية في الأدوات العامة. <b>المسؤولية</b>: الأداة وسيلة مساعدة، والقرار والمسؤولية النهائية لكم — راجعوا كل مخرَج. <b>الشفافية</b>: التزموا بسياسة مؤسستكم، وتحقّقوا من المعلومات لتجنّب نشر بيانات مغلوطة باسم الجهة.</div></div>
+      <div class="say"><div class="q">القاعدة الجامعة التي تختصر كل شيء: <b>اسألوا أنفسكم قبل أي إدخال: «هل أقبل أن تظهر هذه المعلومة خارج المؤسسة؟» إن كان الجواب لا، فلا تُدخلوها</b>.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">30</div><div class="sb-title">نقاش ختامي (أخلاقيات)</div><div class="sb-tag">نقاش</div></div>
+    <div class="sb-body">
+      <div class="ask">ما البيانات التي يجب ألا تدخل أبداً في الأداة؟ وكيف نتحقّق من المخرجات قبل اعتمادها؟ وما حدود مسؤولية الموظف؟</div>
+      <div class="do">أدر نقاشاً قصيراً (5–7 دقائق). دع المتدربين يستنتجون الضوابط بأنفسهم — أرسخ من التلقين.</div>
+    </div>
+  </div>
+
+  <!-- ===== المحور 7 ===== -->
+  <div class="sec-h"><span class="t">المحور السابع: بناء مساعد ذكي (GPTs)</span><span class="dur">الشرائح 31–37 · 30 دقيقة</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">31</div><div class="sb-title">فاصل: بناء مساعد ذكي</div><div class="sb-tag">فاصل محور</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">نختم بأقوى تطبيق عملي. تذكرون «سياق النظام» من اللقاء الأول؟ الآن سنستخدمه لنبني <b>مساعداً ذكياً خاصاً بكم</b> — جاهزاً لمهمة محدّدة، تبنونه مرة وتستخدمونه دائماً.</div></div>
+      <div class="do">ارفع الحماس — هذا الجزء ممتع ويترك أثراً قوياً. اربطه مباشرةً بسياق النظام.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">32</div><div class="sb-title">ما هو المساعد الذكي المخصّص؟</div><div class="sb-tag">مفهوم</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">المساعد المخصّص هو نسخة من ChatGPT تُهيّئونها لمهمة معيّنة بتعليمات ثابتة. بدل أن تكتبوا في كل مرة «تصرّف كخبير تقارير، بلغة رسمية، بهيكل...»، تبنون مساعداً اسمه «كاتب التقارير» يعرف كل ذلك — فتكتفون بإعطائه النقاط فقط.</div></div>
+      <div class="say"><div class="q">ملاحظة مهمة: بناء الـ GPTs يتطلّب اشتراك ChatGPT المدفوع Plus. لكن لا تقلقوا — من لديه النسخة المجانية يطبّق نفس الفكرة عبر «التعليمات المخصّصة» التي تعلّمناها.</div></div>
+      <div class="note">وضّح هذه النقطة بوضوح حتى لا يُحبط أصحاب النسخة المجانية — الفكرة متاحة للجميع بصيغتين.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">33</div><div class="sb-title">مكوّنات المساعد الذكي</div><div class="sb-tag">مكوّنات</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">للمساعد خمسة مكوّنات: <b>الاسم</b> الواضح، <b>الوصف</b> الذي يشرح وظيفته، <b>التعليمات</b> وهي قلب المساعد (سياق النظام الذي يحدّد دوره وقواعده)، و<b>المعرفة</b> وهي ملفات اختيارية ترفعونها ليعتمد عليها كالنماذج واللوائح.</div></div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">34</div><div class="sb-title">كيف نبني المساعد؟</div><div class="sb-tag">خطوات</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">الخطوات: من ChatGPT اذهبوا إلى «استكشاف GPTs» ثم «إنشاء». اختاروا تبويب «Configure» للإعداد اليدوي. اكتبوا الاسم والوصف، ثم الأهم: التعليمات بوضوح. أخيراً اضغطوا «حفظ» واختاروا من يصل إليه.</div></div>
+      <div class="do">إن كان لديك اشتراك Plus، ابنِ مساعداً بسيطاً أمامهم خطوة بخطوة على شاشتك — الرؤية الحيّة أقوى من الشرح.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">35</div><div class="sb-title">نموذج تعليمات «كاتب التقارير»</div><div class="sb-tag">نموذج</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">هذا نموذج جاهز تُلصقونه في خانة التعليمات. لاحظوا كيف يحدّد: الدور (مساعد تقارير حكومية)، المهمة (تحويل النقاط لتقرير)، والقواعد (لغة رسمية، الهيكل الخماسي، السؤال عند نقص معلومة، عدم اختراع أرقام). هذا هو سياق النظام في أوضح صوره.</div></div>
+      <div class="do">اقرأ النموذج بصوت واضح، وأشِر لكل قاعدة واربطها بما تعلّموه.</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">36</div><div class="sb-title">مساعدون مفيدون لعملكم</div><div class="sb-tag">أفكار</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">أفكار لمساعدين تخدم عملكم: <b>كاتب التقارير</b> يحوّل النقاط لتقارير، <b>مدقّق التعاميم</b> يراجع الصياغة، <b>ملخّص المحاضر</b> يحوّلها لقرارات ومهام، و<b>مساعد المراسلات</b> يصيغ الردود والمذكرات. كل واحد منها يوفّر عليكم وقتاً هائلاً أسبوعياً.</div></div>
+      <div class="ask">أي مساعد من هذه سيكون الأكثر فائدة في عملك اليومي؟</div>
+    </div>
+  </div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">37</div><div class="sb-title">نشاط تطبيقي ختامي: ابنِ مساعدك</div><div class="sb-tag">نشاط</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">التطبيق الأخير والأهم: فكّروا في مهمة متكرّرة في عملكم تستحق مساعداً خاصاً، واكتبوا «التعليمات» (سياق النظام) له. من لديه Plus يبني المساعد فعلياً ويجرّبه، ومن لديه المجاني يطبّق نفس التعليمات في «التعليمات المخصّصة».</div></div>
+      <div class="do">امنحهم 12–15 دقيقة. ساعد أصحاب Plus في البناء الفعلي. شجّع الجميع على مشاركة تعليمات مساعدهم.</div>
+      <div class="note">مخرج قوي يخرجون به: مساعد ذكي جاهز أو تعليمات مخصّصة. إحساس إنجاز كبير يختم به اللقاء.</div>
+    </div>
+  </div>
+
+  <!-- ===== الختام ===== -->
+  <div class="sec-h"><span class="t">الختام</span><span class="dur">الشريحة 38 · باقي الوقت</span></div>
+
+  <div class="sb">
+    <div class="sb-head"><div class="sb-num">38</div><div class="sb-title">ختام اللقاء الثاني</div><div class="sb-tag">خلاصة</div></div>
+    <div class="sb-body">
+      <div class="say"><div class="q">أنجزنا اليوم قلب الدورة: تعلّمنا التقارير والأبحاث والمراسلات والبيانات، وبنينا مساعداً ذكياً خاصاً بنا. في اللقاء الأخير ننتقل إلى المخرجات البصرية: التصاميم، والعروض بصيغة HTML، وأداة NotebookLM للأبحاث. شكراً لتفاعلكم اليوم.</div></div>
+      <div class="ask">ما أكثر مهارة من اليوم ستطبّقها فوراً في عملك؟</div>
+      <div class="do">اختم بجولة سريعة لسماع انطباعاتهم، وذكّرهم بحفظ مساعدهم الذكي واستخدامه في عملهم قبل اللقاء القادم.</div>
+    </div>
+  </div>
+
+  <!-- نصائح -->
+  <div class="tips">
+    <h3>نصائح عامة لإدارة اللقاء</h3>
+    <ul>
+      <li><b>الأمثلة من واقعهم:</b> هذا اللقاء كله مهام حقيقية — كلما استخدموا بيانات عملهم الفعلية، زاد الأثر.</li>
+      <li><b>جرّب أمامهم:</b> قبل كل نشاط، نفّذ الأمر على شاشتك ليروا النتيجة الحيّة.</li>
+      <li><b>التحقّق أولوية:</b> كرّر رسالة «راجع دائماً» في كل محور — خاصةً الأرقام والمصادر.</li>
+      <li><b>أدر الوقت:</b> المحاور 1 و3 و7 هي الأهم. إن تأخّرت، اختصر المحور 2 أو 5.</li>
+      <li><b>الأخلاقيات جدّية:</b> لا تمرّ على محور الأخلاقيات سريعاً — هو حماية مهنية لهم.</li>
+      <li><b>البيانات جاهزة:</b> جهّز ملف البيانات الفوضوية للورشة الختامية مسبقاً ووزّعه.</li>
+      <li><b>راعِ اشتراكات Plus:</b> اعرف مسبقاً من لديه Plus لينفّذ بناء الـ GPT فعلياً، ووجّه الباقين للبديل المجاني.</li>
+      <li><b>اربط باللقاء الأول:</b> ذكّرهم دائماً أن كل أمر هنا يطبّق العناصر الأربعة وسياق النظام.</li>
+    </ul>
+  </div>
+
+  <div class="tips">
+    <h3>ملخّص التوزيع الزمني (4 ساعات)</h3>
+    <ul>
+      <li><b>الافتتاح والأجندة:</b> 10 دقائق.</li>
+      <li><b>المحور ١ — التقارير:</b> 55 دقيقة (نشاط ١).</li>
+      <li><b>المحور ٢ — تحليل المشكلات:</b> 30 دقيقة (نشاط ٢).</li>
+      <li><b>استراحة:</b> 15 دقيقة.</li>
+      <li><b>المحور ٣ — الأبحاث:</b> 55 دقيقة (نشاط ٣).</li>
+      <li><b>المحور ٤ — المراسلات:</b> 45 دقيقة (نشاط ٤).</li>
+      <li><b>المحور ٥ — البيانات:</b> 35 دقيقة (ورشة).</li>
+      <li><b>المحور ٦ — الأخلاقيات:</b> 20 دقيقة (نقاش).</li>
+      <li><b>المحور ٧ — المساعد الذكي:</b> 30 دقيقة (نشاط ختامي).</li>
+      <li><b>الختام:</b> باقي الوقت.</li>
+    </ul>
+  </div>
+
+  <footer>سكربت المدرّب · اللقاء الثاني: <b>إعداد التقارير والأبحاث</b> — دورة الذكاء الاصطناعي في بيئة العمل · إعداد: محمود أشرف ضهير</footer>
+</div>
+</body>
+</html>
